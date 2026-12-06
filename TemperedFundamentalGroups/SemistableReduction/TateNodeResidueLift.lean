@@ -19,7 +19,7 @@ import TemperedFundamentalGroups.SemistableReduction.ResidueLift
   chart is tamely Kummer at both nodes, there are finite separable `κⱼ/k` (the residue fields of
   the chosen étale neighbourhoods) such that for every `O → O'` with `𝔪_O O'` the only prime above
   it and every surjection `θ' : O' → k'` over `θ` into a field receiving the `κⱼ`, `O' ⊗_O B` (over
-  `NR'` through `baseChangeNR`) satisfies `NodeNbhdRational θ'`.
+  `NR'` through `baseChangeNR`) satisfies `NodeNbhdRes θ'` (hence `NodeNbhdRational θ'`).
 -/
 
 universe u
@@ -121,6 +121,22 @@ theorem comap_nodeIdeal_mapNR {k k' : Type u} [Field k] [Field k'] {θ : O →+*
     rw [Ideal.mem_comap, Ideal.mem_comap, nodeIdeal, RingHom.mem_ker, mapNR_algebraMap,
       evNode_algebraMap, hc, RingHom.mem_ker.1 ha, map_zero]
 
+/-- **The residue facts at the nodes, unconditionally**: at both nodes, `B` is tamely Kummer over
+an étale neighbourhood with trivial residue field extension (`IsKummerNormAtRes`). This is what the
+unramified base change produces; it implies `NodeNbhdRational` and passes to direct factors
+(`IsKummerNormAtRes.of_isLocalization_away`). -/
+def NodeNbhdRes {k : Type u} [Field k] (θ : O →+* k) (b₄ b₆ ϖ : O) (m : ℕ) (ε : O) (M' : ℕ)
+    (B : Type u) [CommRing B] [Algebra (NR b₄ b₆ ϖ m ε) B] : Prop :=
+  ∀ (hϖ : θ ϖ = 0) (hm : 1 ≤ m) (j : Fin 2),
+    IsKummerNormAtRes ϖ m M' (uR b₄ b₆ ϖ m ε) (vR b₄ b₆ ϖ m ε) B
+      (nodeIdeal (θ := θ) b₄ b₆ ϖ m ε hϖ hm j)
+
+variable {b₄ b₆ ϖ m ε} in
+lemma NodeNbhdRes.nodeNbhdRational {k : Type u} [Field k] {θ : O →+* k} {M' : ℕ} {B : Type u}
+    [CommRing B] [Algebra (NR b₄ b₆ ϖ m ε) B] (h : NodeNbhdRes θ b₄ b₆ ϖ m ε M' B) :
+    NodeNbhdRational θ b₄ b₆ ϖ m ε M' B :=
+  fun hϖ hm j _ ↦ h hϖ hm j
+
 variable {b₄ b₆ ϖ m ε} in
 open KummerBaseChange in
 /-- **The residue facts at the nodes after an unramified base change** (S5.7 (c), debt R1, node
@@ -128,7 +144,7 @@ half): if the normalisation `B` of the node chart is tamely Kummer at both nodes
 separable extensions `κ j / k` (the residue fields of the chosen étale neighbourhoods) such that
 for every `O → O'` with `𝔪_O O'` the only prime above it and every surjection `θ' : O' → k'` over
 `θ` into a field receiving the `κ j`, the base change `O' ⊗_O B` (an algebra over the node chart
-`NR'` of `O'` through `baseChangeNR`) satisfies `NodeNbhdRational θ'`. -/
+`NR'` of `O'` through `baseChangeNR`) satisfies `NodeNbhdRes θ'` (hence `NodeNbhdRational θ'`). -/
 theorem exists_nodeNbhdRational_baseChange [IsDomain O] [IsDiscreteValuationRing O]
     {k : Type u} [Field k] {θ : O →+* k} (hθ : Function.Surjective θ)
     (hϖ : θ ϖ = 0) (hm : 1 ≤ m) (M' : ℕ) (B : Type u) [CommRing B] [Algebra O B]
@@ -147,7 +163,7 @@ theorem exists_nodeNbhdRational_baseChange [IsDomain O] [IsDiscreteValuationRing
             (algebraMap O O' ε)) (O' ⊗[O] B) :=
           ((algebraMap (O' ⊗[O] NR b₄ b₆ ϖ m ε) (O' ⊗[O] B)).comp
             (baseChangeNR b₄ b₆ ϖ m ε O').symm.toRingHom).toAlgebra
-        NodeNbhdRational θ' (algebraMap O O' b₄) (algebraMap O O' b₆) (algebraMap O O' ϖ) m
+        NodeNbhdRes θ' (algebraMap O O' b₄) (algebraMap O O' b₆) (algebraMap O O' ϖ) m
           (algebraMap O O' ε) M' (O' ⊗[O] B) := by
   choose N₁ i₁ i₂ i₃ 𝔫 i₄ h𝔫 hd using hN
   have hres := fun j ↦ surjective_mk_comp_algebraMap (b₄ := b₄) (b₆ := b₆) (ε := ε) hθ hϖ hm j
@@ -160,7 +176,7 @@ theorem exists_nodeNbhdRational_baseChange [IsDomain O] [IsDiscreteValuationRing
     EtaleResidue.exists_residueMap θ hθ _ (hres j) (hk j) (𝔫 j) (h𝔫 j)
   choose κ fκ aκ hfin hsep ι hι hcι using hκ
   refine ⟨κ, fκ, aκ, hfin, hsep, fun O' _ _ hO' k' _ _ θ' hθ' hc σ ↦ ?_⟩
-  intro hϖ' hm' j _
+  intro hϖ' hm' j
   letI := baseChangeAlgebra O O' (NR b₄ b₆ ϖ m ε) B
   letI := i₁ j; letI := i₂ j; haveI := i₃ j; haveI := i₄ j
   haveI := isMaximal_nodeIdeal (b₄ := b₄) (b₆ := b₆) (ε := ε) hθ hϖ hm j

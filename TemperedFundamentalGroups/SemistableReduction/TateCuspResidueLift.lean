@@ -23,7 +23,8 @@ import TemperedFundamentalGroups.SemistableReduction.ResidueLift
   separable `Fᵢ/k` (the residue fields of the chosen neighbourhoods at the cusp points and of `B`
   at the points over `h̄ = 0`) such that for every `O → O'` with `𝔪_O O'` the only prime above it
   and every surjection `θ' : O' → k'` over `θ` onto a normal `k'/k` receiving the `Fᵢ`,
-  `O' ⊗_O B` satisfies `CuspNbhdRational θ'` over the cusp chart `Rc'` of `O'`.
+  `O' ⊗_O B` satisfies `CuspNbhdRes θ'` (hence `CuspNbhdRational θ'`) over the cusp chart `Rc'`
+  of `O'`.
 -/
 
 universe u
@@ -209,6 +210,29 @@ lemma finite_pts (hθ : Function.Surjective θ) : Finite (Pts θ π b₄ t κ) :
   rwa [sup_eq_left.2 (ker_toSC_le x.2.2.1 x.2.2.2),
     sup_eq_left.2 (ker_toSC_le y.2.2.1 y.2.2.2)] at h'
 
+/-- **The residue facts on the cusp chart, unconditionally**: at every point `𝔪` of `h̄ = 0`, if
+`z ∈ 𝔪` then `B` is tamely Kummer over an étale neighbourhood with trivial residue field extension
+(`IsCuspNormAtRes`), and if `z ∉ 𝔪` the residue fields of `C = B/JB` over `𝔪` are that of `𝔪`.
+It implies `CuspNbhdRational` and passes to direct factors. -/
+def CuspNbhdRes {O : Type u} [CommRing O] {k : Type u} [Field k] (θ : O →+* k)
+    (π b₄ t κ : O) (e : ℕ) (B : Type u) [CommRing B] [Algebra (RcT π b₄ t κ) B] : Prop :=
+  ∀ (𝔪 : Ideal (RcT π b₄ t κ)) [𝔪.IsMaximal], J θ (R := RcT π b₄ t κ) ≤ 𝔪 →
+    CuspTower.sC (T0 π b₄ t κ) (TateGlue0.c0 π b₄ t κ) (h0 π b₄ t κ) ∈ 𝔪 →
+    (algebraMap (T0 π b₄ t κ) (RcT π b₄ t κ) (z0 π b₄ t κ) ∈ 𝔪 →
+        Cusp.IsCuspNormAtRes O e
+          (CuspTower.sC (T0 π b₄ t κ) (TateGlue0.c0 π b₄ t κ) (h0 π b₄ t κ)) B 𝔪) ∧
+      (algebraMap (T0 π b₄ t κ) (RcT π b₄ t κ) (z0 π b₄ t κ) ∉ 𝔪 →
+        ∀ P : Ideal (Cs θ (RcT π b₄ t κ) B), P.IsPrime →
+          P.comap (algebraMap (Rs θ (RcT π b₄ t κ)) (Cs θ (RcT π b₄ t κ) B)) =
+              sIdeal (θ := θ) 𝔪 →
+            Function.Surjective ((Ideal.Quotient.mk P).comp
+              (algebraMap (Rs θ (RcT π b₄ t κ)) (Cs θ (RcT π b₄ t κ) B))))
+
+lemma CuspNbhdRes.cuspNbhdRational {O : Type u} [CommRing O] {k : Type u} [Field k]
+    {θ : O →+* k} {π b₄ t κ : O} {e : ℕ} {B : Type u} [CommRing B] [Algebra (RcT π b₄ t κ) B]
+    (h : CuspNbhdRes θ π b₄ t κ e B) : CuspNbhdRational θ π b₄ t κ e B := fun 𝔪 _ hJ hs ↦
+  ⟨fun hz _ ↦ (h 𝔪 hJ hs).1 hz, (h 𝔪 hJ hs).2⟩
+
 /-- **The residue facts on the cusp chart after an unramified base change** (S5.7 (c), debt R1,
 cusp half). -/
 theorem exists_cuspNbhdRational_baseChange [PerfectField k] (hθ : Function.Surjective θ)
@@ -234,7 +258,7 @@ theorem exists_cuspNbhdRational_baseChange [PerfectField k] (hθ : Function.Surj
         (∀ x, algebraMap (RcT π' (algebraMap O O' b₄) (algebraMap O O' t) (algebraMap O O' κ))
           (O' ⊗[O] B) x = baseChangeMap O O' (RcT π b₄ t κ) B
             ((baseChangeRc' π b₄ t κ O' π' hπ).symm x)) →
-        CuspNbhdRational θ' π' (algebraMap O O' b₄) (algebraMap O O' t) (algebraMap O O' κ) e
+        CuspNbhdRes θ' π' (algebraMap O O' b₄) (algebraMap O O' t) (algebraMap O O' κ) e
           (O' ⊗[O] B) := by
   haveI : Finite (Pts θ π b₄ t κ) := finite_pts hθ
   have hres : ∀ x : Pts θ π b₄ t κ,
@@ -297,7 +321,7 @@ theorem exists_cuspNbhdRational_baseChange [PerfectField k] (hθ : Function.Surj
         RcT π b₄ t κ →ₐ[O] O' ⊗[O] RcT π b₄ t κ).toRingHom = 𝔪 →
       P = 𝔪''.comap eRc.toRingHom := fun P _ hP ↦
     (UnramifiedLift.eq_map_of_comap_eq (RingHom.ker θ) 𝔪 hk𝔪 hres𝔪 hO' P hP).trans h2.symm
-  refine ⟨fun hz'' _ ↦ ?_, fun _ P' _ hP'c ↦ ?_⟩
+  refine ⟨fun hz'' ↦ ?_, fun _ P' _ hP'c ↦ ?_⟩
   · -- the cusp point
     have hzx : algebraMap (T0 π b₄ t κ) (RcT π b₄ t κ) (z0 π b₄ t κ) ∈ 𝔪 := by
       rw [h𝔪, Ideal.mem_comap, mapRc_z0]

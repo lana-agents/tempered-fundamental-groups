@@ -154,7 +154,7 @@ debt R1): for normalisations `Bn` of the node chart and `Bc` of the cusp chart w
 Kummer at the nodes and at the cusp points, over a DVR `O` with perfect residue field `k`, there is
 a monic `f ∈ O[X]` with irreducible separable reduction (so `O' = O[X]/(f)` is a finite unramified
 extension, `UnramifiedLift`) and a surjection `θ' : O' ↠ k'` over `θ` such that `O' ⊗_O Bn` and
-`O' ⊗_O Bc` satisfy the residue facts `NodeNbhdRational θ'` and `CuspNbhdRational θ'` over the
+`O' ⊗_O Bc` satisfy the residue facts `NodeNbhdRes θ'` and `CuspNbhdRes θ'` over the
 charts of `O'`. -/
 theorem exists_unramifiedLift_residueFacts {O : Type u} [CommRing O] [IsDomain O]
     [IsDiscreteValuationRing O] {k : Type u} [Field k] [PerfectField k] {θ : O →+* k}
@@ -181,7 +181,7 @@ theorem exists_unramifiedLift_residueFacts {O : Type u} [CommRing O] [IsDomain O
             (AdjoinRoot f ⊗[O] Bn) :=
           ((algebraMap (AdjoinRoot f ⊗[O] NR b₄ b₆ ϖ m ε) (AdjoinRoot f ⊗[O] Bn)).comp
             (baseChangeNR b₄ b₆ ϖ m ε (AdjoinRoot f)).symm.toRingHom).toAlgebra
-        NodeNbhdRational θ' (algebraMap O (AdjoinRoot f) b₄) (algebraMap O (AdjoinRoot f) b₆)
+        NodeNbhdRes θ' (algebraMap O (AdjoinRoot f) b₄) (algebraMap O (AdjoinRoot f) b₆)
           (algebraMap O (AdjoinRoot f) ϖ) m (algebraMap O (AdjoinRoot f) ε) M'
           (AdjoinRoot f ⊗[O] Bn)) ∧
         ∀ (π' : AdjoinRoot f) (hπ : algebraMap O (AdjoinRoot f) π = π')
@@ -191,7 +191,7 @@ theorem exists_unramifiedLift_residueFacts {O : Type u} [CommRing O] [IsDomain O
             (algebraMap O (AdjoinRoot f) t) (algebraMap O (AdjoinRoot f) κ))
               (AdjoinRoot f ⊗[O] Bc) x = baseChangeMap O (AdjoinRoot f) (RcT π b₄ t κ) Bc
                 ((baseChangeRc' π b₄ t κ (AdjoinRoot f) π' hπ).symm x)) →
-          TateCuspCov.CuspNbhdRational θ' π' (algebraMap O (AdjoinRoot f) b₄)
+          TateCuspCov.CuspNbhdRes θ' π' (algebraMap O (AdjoinRoot f) b₄)
             (algebraMap O (AdjoinRoot f) t) (algebraMap O (AdjoinRoot f) κ) e
             (AdjoinRoot f ⊗[O] Bc) := by
   obtain ⟨κN, fN, aN, hfN, hsN, hNode⟩ := exists_nodeNbhdRational_baseChange hθ hϖ hm M' Bn hN
