@@ -18,4 +18,12 @@ derived from the cover's fields).
 - Calls `exists_idempotent_factorSurj` `FactorNorm.…`; it is `BaseChangeFactors.…` (in FactorNorm.lean).
 - Validation says full `lake build --wfail` was still running; CI "build" did finish SUCCESS.
 
-Build: not yet done.
+## Duplication
+- `FactorLocalization.isLocalization_away_baseChange` (new) duplicates the existing
+  `FactorShrink.isLocalization_away_baseChange` (`FactorShrink.lean:259`): same statement
+  (`IsLocalization.Away (1 ⊗ₜ e) (A ⊗[N] Y)`), and the new lemma's algebra
+  `(Algebra.TensorProduct.map (AlgHom.id O' O') (IsScalarTower.toAlgHom O B₁ Bn)).toRingHom.toAlgebra`
+  is literally the unfolding of `baseChangeAlgebra` (`IntegralClosureBaseChange.lean:92-99`).
+  Only difference: `Type*` vs `Type u`. It is also unused in this PR.
+
+Build: in progress.
