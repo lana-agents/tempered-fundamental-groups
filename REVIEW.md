@@ -34,9 +34,19 @@ The diff is one new file, `SemistableReduction/TateCovRationalCover.lean` (237 l
 - CI "Lean Action CI / build" (`lake build --wfail`) on the PR finished with SUCCESS
   (two runs, 2026-12-12 10:12 and 10:18 UTC).
 - Locally, `bash scripts/mk_all.sh TemperedFundamentalGroups --check` passes ("No update necessary").
-- Locally, `LEAN_NUM_THREADS=2 lake build --wfail` on the PR head (after `lake exe cache get`) was
-  still running when this was written: it had reached ~8950/9075 jobs with no errors or warnings
-  printed so far. This file will be updated with the final result.
+- I attempted a local `LEAN_NUM_THREADS=2 lake build --wfail` on the PR head (after
+  `lake exe cache get`), but it did **not** complete within this session. The sandbox was shared
+  and heavily overloaded (load average about 40 on 16 cores), and the project's own modules were
+  not cached, so the whole dependency tree had to be rebuilt.
+  - The full build was killed by the session's 2 h background limit at 9237/9329 jobs.
+  - A targeted rebuild of `TemperedFundamentalGroups.SemistableReduction.TateCovRationalCover`
+    had reached about 8784/8791 jobs when this was written.
+  - Neither log contains any `error` or `warning` so far, but `TateCovRationalCover` itself had
+    not yet been compiled locally.
+  - **Local build result: not obtained.** The build evidence is CI's `lake build --wfail` SUCCESS
+    on this exact head.
+  - The verdict below does not depend on the build: the required changes are about the
+    description and a duplicate declaration.
 
 ## 4. PR description: inaccurate (required fixes)
 - It claims **`BaseChangeFactors.exists_isLocalization_away_factor`** is proved ("exactly the
