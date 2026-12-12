@@ -110,6 +110,12 @@ structure CovData where
   [towB₀Bc : IsScalarTower B₀ Bc L]
   [locBc : IsLocalization.Away (algebraMap D.R0 B₀ c0) Bc]
   hBc : ∀ x, algebraMap Rc Bc (algebraMap D.R0 Rc x) = algebraMap B₀ Bc (algebraMap D.R0 B₀ x)
+  -- TODO(MR13): debt A1. The `⊥` and horizontal cases of `hunr₁`, `hunr₀` are discharged
+  -- (`UnramifiedBot`, `UnramifiedHorizontal`), but the vertical case does not follow from the
+  -- other fields (e.g. `L = K(ϖ^{1/2})` ramifies along the special-fibre components); it holds
+  -- only after a tame base change `O → O[ϖ^{1/e}]` (Abhyankar). Lead decision needed: keep these
+  -- as defining conditions ("good reduction over `O`") or replace them by an after-base-change
+  -- theorem.
   hunr₁ : ∀ (P : Ideal D.R1) [P.IsMaximal], ϖ1 ∈ P → ∀ (Q : Ideal B₁) [Q.IsPrime],
     Q.comap (algebraMap D.R1 B₁) < P → Algebra.IsUnramifiedAt D.R1 Q
   hunr₀ : ∀ (P : Ideal D.R0) [P.IsMaximal], ϖ0 ∈ P → ∀ (Q : Ideal B₀) [Q.IsPrime],

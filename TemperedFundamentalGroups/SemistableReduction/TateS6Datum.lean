@@ -159,6 +159,10 @@ end CovData
 nodes and the cusp can be chosen with trivial residue field extensions, and the residue fields of
 `C.Bc / J` over the other points of `h̄ = 0` are trivial). They replace the separably closed
 residue field; for finite `k` they hold after a finite unramified base change. -/
+-- TODO(MR13): debt R1. For finite `k`, `CovRational` is not a theorem about `C` itself; it holds
+-- for the factor cover `C'` over a finite unramified `O'` (see `TateCovRationalCover.lean`, whose
+-- last step, the construction of `C'`, is still open). Removing this class hypothesis from the
+-- consumers (`datum`, `datumHom`, ...) means moving them to the base-changed cover.
 class CovRational {O : Type u} [CommRing O] {k : Type u} [Field k] (θ : O →+* k)
     {ϖ b₄ b₆ t κ ε : O} {m : ℕ} {hκ : κ * (t ^ 2 - b₆) = 1} {q e : ℕ} {K : Type u} [Field K]
     [Algebra (T1 (ε * ϖ ^ m) b₄ t κ) K] [Algebra (NR b₄ b₆ ϖ m ε) K]
