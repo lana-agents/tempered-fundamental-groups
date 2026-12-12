@@ -42,9 +42,8 @@ Second-round review. Diff reviewed: `git diff origin/main...2a143f4` (4 files, +
 ## 3. Build
 - CI "Lean Action CI" (`lake build --wfail`) succeeded on exactly this head: push run 48996449492
   and pull_request run 48996454069, both with `head_sha = 2a143f4`.
-- I also started a local `LEAN_NUM_THREADS=2 lake build --wfail` of `TateCovRationalCover`,
-  `TateS6Datum` and `TateS6Cov`. It is still rebuilding uncached project dependencies; no errors
-  or warnings so far. I will update this file if it finishes.
+- Local `LEAN_NUM_THREADS=2 lake build --wfail` of `TateCovRationalCover`, `TateS6Datum` and
+  `TateS6Cov` on this head: `Build completed successfully (9081 jobs)`, with no errors or warnings.
 
 ## 4. Non-blocking notes (no change required)
 - In the PR body's "generic tools" list, `isIntegralClosure_factorT0/T1` and
