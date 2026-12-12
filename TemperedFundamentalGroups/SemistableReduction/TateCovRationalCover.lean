@@ -29,9 +29,11 @@ cover over a separably closed residue field (`TateS6.covRational_of_isSepClosed`
   satisfies `CovRational`.
 
 So `CovRational θ' M' C'` holds for every cover `C'` over `O'` whose charts are direct factors of
-`O' ⊗_O C.Bn`, `O' ⊗_O C.Bc`; the normalisation of the base-changed Tate model in a field factor
-of `O' ⊗_O C.L` is such a cover (`BaseChangeFactors.exists_idempotent_factorSurj`,
-`FactorLocalization.isLocalization_away_lift`).
+`O' ⊗_O C.Bn`, `O' ⊗_O C.Bc`. The normalisation of the base-changed Tate model in a field factor
+of `O' ⊗_O C.L` is expected to be such a cover; this identification and the construction of that
+cover are not proved here (see `TODO(MR13)` below). The intended tools are
+`BaseChangeFactors.exists_idempotent_factorSurj`, `FactorLocalization.isLocalization_away_lift`
+and `FactorShrink.isLocalization_away_baseChange`.
 -/
 
 -- TODO(MR13): debt R1, last step: build the cover `C'` over `O'` (a field factor `F` of
@@ -45,29 +47,6 @@ universe u
 open Module Polynomial TensorProduct
 
 namespace SemistableReduction
-
-namespace FactorLocalization
-
-/-- **Base change commutes with inverting one element**: if `Bn = B₁[1/d]`, then `O' ⊗_O Bn` is
-`(O' ⊗_O B₁)[1/(1 ⊗ d)]` (through `id ⊗ (B₁ → Bn)`). With `isLocalization_away_lift`, the
-normalisation of a chart localization in a field factor of `O' ⊗_O L` is a localization of
-`O' ⊗_O Bn` at an idempotent. -/
-theorem isLocalization_away_baseChange (O O' : Type*) [CommRing O] [CommRing O'] [Algebra O O']
-    {B₁ Bn : Type*} [CommRing B₁] [CommRing Bn] [Algebra O B₁] [Algebra O Bn] [Algebra B₁ Bn]
-    [IsScalarTower O B₁ Bn] (d : B₁) [IsLocalization.Away d Bn] :
-    letI := (Algebra.TensorProduct.map (AlgHom.id O' O')
-      (IsScalarTower.toAlgHom O B₁ Bn)).toRingHom.toAlgebra
-    IsLocalization.Away ((1 : O') ⊗ₜ[O] d) (O' ⊗[O] Bn) := by
-  letI := (Algebra.TensorProduct.map (AlgHom.id O' O')
-    (IsScalarTower.toAlgHom O B₁ Bn)).toRingHom.toAlgebra
-  haveI : IsScalarTower O' (O' ⊗[O] B₁) (O' ⊗[O] Bn) :=
-    .of_algebraMap_eq fun x ↦ by simp [RingHom.algebraMap_toAlgebra]
-  have h := IsLocalization.tensorProduct_tensorProduct_right O O' (Submonoid.powers d) Bn
-    (by ext; simp [RingHom.algebraMap_toAlgebra])
-  simp only [Submonoid.map_powers, Algebra.TensorProduct.includeRight_apply] at h
-  exact h
-
-end FactorLocalization
 
 namespace TateS6
 
