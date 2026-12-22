@@ -2,6 +2,25 @@
 
 Tempered fundamental groups, developed over integral models.
 
+## For agents: fast local builds
+
+`lake exe cache get` only covers Mathlib; compiling the other dependencies (and this repository)
+from source is slow and can run out of memory. After every successful build of `main`, CI
+publishes the remaining build outputs (this repository and its non-Mathlib dependencies) as the
+public release `lake-cache-<key>`, where the key hashes `lake-manifest.json` and
+`lean-toolchain`. Instead of `lake exe cache get`, run
+
+```bash
+scripts/fetch-lake-cache.sh
+```
+
+It runs `lake exe cache get`, downloads and extracts the matching release with `curl` (no token;
+needs `xz`), and then reports, via `lake build --no-build`, the modules that are not up to date:
+normally only the modules changed on the current branch, which `lake build` then rebuilds.
+Rerunning it is cheap. If the branch changed `lake-manifest.json` or `lean-toolchain`, the
+newest release is used with a warning, and dependencies at other revisions are rebuilt. See the
+comment at the top of the script for options.
+
 ## Goals
 
 Formalise the tempered fundamental group and its relation to the metric graph of a Mumford curve.
