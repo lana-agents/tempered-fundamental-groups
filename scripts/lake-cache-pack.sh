@@ -2,6 +2,8 @@
 # Packs the lake build outputs that `lake exe cache get` does not provide, for the downloadable
 # build cache (see scripts/fetch-lake-cache.sh): `scripts/lake-cache-pack.sh OUTDIR`.
 #
+# A manifest package without `.lake/build` (never compiled) is skipped with a warning and listed
+# as `not-built` in the manifest file.
 # Run after a complete `lake build`. Archives `.lake/build` of this repository and of every package in
 # `lake-manifest.json` except mathlib and mathlib's own dependencies (those listed in
 # `.lake/packages/mathlib/lake-manifest.json`), including the `.trace`/`.hash` files lake uses
@@ -27,13 +29,16 @@ provided="$( { echo mathlib; jq -r '.packages[].name' .lake/packages/mathlib/lak
 
 paths=(.lake/build)
 packages=()
+skipped=()
 while IFS=$'\t' read -r name rev; do
   if grep -qxF "$name" <<<"$provided"; then
     continue
   fi
   if [ ! -d ".lake/packages/$name/.lake/build" ]; then
-    echo "lake-cache-pack: .lake/packages/$name/.lake/build is missing; run a complete lake build first" >&2
-    exit 1
+    # Listed in the manifest but never compiled by this repository's `lake build` (not imported).
+    echo "lake-cache-pack: warning: .lake/packages/$name/.lake/build is missing; skipping $name (not built)" >&2
+    skipped+=("$name $rev")
+    continue
   fi
   paths+=(".lake/packages/$name/.lake/build")
   packages+=("$name $rev")
@@ -50,6 +55,7 @@ tar --sort=name -cf - "${paths[@]}" \
   echo "toolchain $(cat lean-toolchain)"
   echo "created $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   for p in "${packages[@]}"; do echo "package $p"; done
+  for p in ${skipped[@]+"${skipped[@]}"}; do echo "not-built $p"; done
   for f in "$out"/lake-cache.tar.xz.part-*; do
     echo "part $(basename "$f") $(sha256sum "$f" | cut -d' ' -f1) $(stat -c %s "$f")"
   done
