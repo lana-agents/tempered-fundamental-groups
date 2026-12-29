@@ -62,6 +62,7 @@ lemma exists_pow_mul_mem {ϖ : v.valuationSubring} (hϖ : Irreducible ϖ) (e : E
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι] {a c : ι → E}
 
+omit [Fintype ι] in
 /-- Every polynomial lies in the Segre chart at `σ = false` (the chart `O[(X - a i)/c i : i]`)
 after multiplication by a power of a uniformizer. -/
 lemma exists_pow_mul_mem_segreChart (hc : ∀ i, c i ≠ 0) {ϖ : v.valuationSubring}
@@ -181,8 +182,11 @@ theorem exists_component_model_root (hc : ∀ i, c i ≠ 0) (hconv : GaussTree.I
     ?_, ?_, ?_, fun d hd ↦ ?_⟩
   · rw [hR]; exact hpts
   · rw [hw]
-    exact (map_ne_zero _).2 ((map_ne_zero _).2 hϖ0)
-  · rw [hw, ← map_inv₀, ← map_inv₀, ← RatFunc.algebraMap_C, ← IsScalarTower.algebraMap_apply]
+    exact (_root_.map_ne_zero _).2 ((_root_.map_ne_zero _).2 hϖ0)
+  · have hC : algebraMap E (RatFunc E) ((ϖ₀ : E)⁻¹) =
+        algebraMap E[X] (RatFunc E) (Polynomial.C (ϖ₀ : E)⁻¹) := by
+      rw [RatFunc.algebraMap_C]; rfl
+    rw [hw, ← map_inv₀, ← map_inv₀, hC, ← IsScalarTower.algebraMap_apply]
     exact hD _ isIntegral_algebraMap
   · rw [hl']
     exact fun z hz ↦ hD _ (isIntegral_of_mem_normChart hApoly hz)
