@@ -42,12 +42,16 @@ lemma isOpenImmersion_sigmaMap {σ : Type u} {A B : σ → Scheme.{u}} (f : ∀ 
   rw [h]
   refine isOpenImmersion_sigmaDesc _ _ fun i j hij ↦ ?_
   have hd := disjoint_opensRange_sigmaι B i j hij
+  change Disjoint (Set.range (f i ≫ Sigma.ι B i)) (Set.range (f j ≫ Sigma.ι B j))
   rw [Set.disjoint_iff_forall_ne]
   rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ hxy
   have hx : (f i ≫ Sigma.ι B i) x ∈ ((Sigma.ι B i).opensRange : Set _) := ⟨f i x, rfl⟩
   have hy : (f j ≫ Sigma.ι B j) y ∈ ((Sigma.ι B j).opensRange : Set _) := ⟨f j y, rfl⟩
   rw [hxy] at hx
-  exact Set.disjoint_iff_forall_ne.1 (Opens.coe_disjoint.2 hd) hx hy rfl
+  have hmem : (f j ≫ Sigma.ι B j) y ∈ (Sigma.ι B i).opensRange ⊓ (Sigma.ι B j).opensRange :=
+    ⟨hx, hy⟩
+  rw [hd.eq_bot] at hmem
+  exact hmem
 
 section Root
 
@@ -69,7 +73,7 @@ lemma isLocalization_root :
     IsLocalization.Away (⟨ϖ, hϖ⟩ : projChart (algebraMap O F).range f l) D := by
   letI := rootAlgebra D hle
   have hunit : IsUnit (algebraMap (projChart (algebraMap O F).range f l) D ⟨ϖ, hϖ⟩) :=
-    isUnit_of_mul_eq_one _ ⟨ϖ⁻¹, hϖD⟩ (Subtype.ext (mul_inv_cancel₀ hϖ0))
+    IsUnit.of_mul_eq_one (b := ⟨ϖ⁻¹, hϖD⟩) (Subtype.ext (mul_inv_cancel₀ hϖ0))
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨_, k, rfl⟩
     rw [map_pow]
@@ -80,11 +84,10 @@ lemma isLocalization_root :
     change (z : F) * ϖ ^ k = ϖ ^ k * z
     ring
   · intro x y h
-    refine ⟨1, ?_⟩
-    have : (x : F) = y := congrArg Subtype.val h
-    rw [Subtype.ext this]
+    obtain rfl : x = y := Subtype.ext (congrArg (fun z : D ↦ (z : F)) h)
+    exact ⟨1, rfl⟩
 
-include hle hϖ0 hϖD hD in
+include hle in
 /-- **The generic point factors through the root chart.** -/
 theorem homOfLocal_eq_of_root :
     letI := rootAlgebra D hle
@@ -101,7 +104,7 @@ theorem homOfLocal_eq_of_root :
   simp only [CommRingCat.ofHom_id, Spec.map_id, Category.id_comp]
   rfl
 
-include hle hϖ0 hϖD hD in
+include hle hϖ hϖ0 hϖD hD in
 /-- **The generic point is an open immersion** if a chart `C ⊆ D` has `C[1/ϖ] = D`. -/
 theorem isOpenImmersion_homOfLocal_of_root :
     IsOpenImmersion (homOfLocal (R₁ := (algebraMap O F).range) (RingHom.id F)
@@ -110,7 +113,7 @@ theorem isOpenImmersion_homOfLocal_of_root :
   haveI := isLocalization_root D hle hϖ hϖ0 hϖD hD
   haveI := IsOpenImmersion.of_isLocalization (S := D)
     (⟨ϖ, hϖ⟩ : projChart (algebraMap O F).range f l)
-  rw [homOfLocal_eq_of_root hf D hloc hle hϖ hϖ0 hϖD hD]
+  rw [homOfLocal_eq_of_root hf D hloc hle]
   infer_instance
 
 end Root
@@ -144,8 +147,8 @@ lemma isIntegral_pow_mul_of_monic {F' : Type*} [CommRing F'] (S : Subring F') {p
   have h₁ : eval₂ (algebraMap S F') (w ^ k * z) q' = aeval (w ^ k * z) q := by
     rw [← hq'map, aeval_def, eval₂_map]
     rfl
-  rw [h₁]
-  have := scaleRoots_aeval_eq_zero (S := F') (r := w ^ k) hz
+  rw [h₁, hq]
+  have := scaleRoots_aeval_eq_zero (A := F') (r := w ^ k) hz
   simpa using this
 
 variable {E : Type*} [Field E] {F' : Type*} [Field F'] [Algebra E[X] F'] [Algebra (RatFunc E) F']

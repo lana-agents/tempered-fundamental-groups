@@ -35,9 +35,9 @@ theorem isOpenImmersion_of_comp_quotient {T : Type u} [CommRing T] {ε : T}
     {j₁ : Spec (CommRingCat.of (T ⧸ Ideal.span {1 - ε})) ⟶ X}
     (h : j₁ ≫ ι₁ = Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {1 - ε}))) ≫ j) :
     IsOpenImmersion j₁ := by
-  have : IsLocalization.Away (1 - (1 - ε)) (T ⧸ Ideal.span {1 - ε}) :=
-    IsLocalization.away_of_isIdempotentElem hε.one_sub (by simp) Ideal.Quotient.mk_surjective
-  haveI := IsOpenImmersion.of_isLocalization (S := T ⧸ Ideal.span {1 - ε}) (1 - (1 - ε))
+  have : IsLocalization.Away ε (T ⧸ Ideal.span {1 - ε}) :=
+    IsLocalization.away_of_isIdempotentElem hε (by simp) Ideal.Quotient.mk_surjective
+  haveI := IsOpenImmersion.of_isLocalization (S := T ⧸ Ideal.span {1 - ε}) ε
   haveI : IsOpenImmersion (j₁ ≫ ι₁) := by
     rw [h]
     exact IsOpenImmersion.comp _ _
