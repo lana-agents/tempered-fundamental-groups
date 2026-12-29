@@ -35,7 +35,7 @@ namespace TemperedFundamentalGroups
 
 noncomputable section
 
-open TempObj GaloisObject GaloisLimit Components
+open TempObj GaloisObject GaloisLimit Components OrbGal
 
 section Class
 

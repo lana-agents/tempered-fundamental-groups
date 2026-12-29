@@ -212,7 +212,8 @@ theorem strongComponentA_body_of_tree_oi [IsDiscreteValuationRing O]
     exact o.2
   have hunf' := fun 𝔪 ↦ hunf 𝔪 (n 𝔪) (g 𝔪) (hg 𝔪) (hpts 𝔪) (hss 𝔪)
   refine strongComponentA_body_of_data_oi O β hβ E (νE).valuationSubring hO' ϖ' hϖ' hn hσO' n hg
-    hss hroot (fun 𝔪 ↦ let ⟨l, t, _, h⟩ := hOI 𝔪; ⟨l, t, h⟩) (fun h 𝔫 ↦ ?_) θ hθ0 hθint hθgen I c₀ j₀ (fun i ↦ ?_) xB (fun 𝔪 ↦ (hunf' 𝔪).1)
+    hss hroot (fun 𝔪 ↦ let ⟨l, t, _, h⟩ := hOI 𝔪; ⟨l, t, h⟩) (fun h 𝔫 ↦ ?_) θ hθ0 hθint hθgen I c₀
+    j₀ (fun i ↦ ?_) xB (fun 𝔪 ↦ (hunf' 𝔪).1)
     (fun 𝔪 ↦ (hunf' 𝔪).2.1) (fun 𝔪 ↦ ?_) (fun 𝔪 ↦ (hunf' 𝔪).2.2)
   · exact W10Stable.exists_projChart_map_le
       (((αH (G := G) h⁻¹ : E ≃ₐ[K] E) : E ≃+* E)) (hiso _) hcE hred (hstab _)
