@@ -1,9 +1,3 @@
-/-
-Copyright (c) 2026 LANA Project. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: LANA Project
--/
-
 import TemperedFundamentalGroups.Andre.CentreMove
 import TemperedFundamentalGroups.Andre.CompCuspSet
 import TemperedFundamentalGroups.Andre.ComponentDVR
@@ -44,6 +38,7 @@ import TemperedFundamentalGroups.Andre.OrbGaloisDom
 import TemperedFundamentalGroups.Andre.OrbGaloisGal
 import TemperedFundamentalGroups.Andre.OrbGaloisLevel
 import TemperedFundamentalGroups.Andre.OrbGaloisMid
+import TemperedFundamentalGroups.Andre.OrbGaloisOI
 import TemperedFundamentalGroups.Andre.OrbGaloisRigid
 import TemperedFundamentalGroups.Andre.OrbStageFunctor
 import TemperedFundamentalGroups.Andre.OrbStageGroup
@@ -772,6 +767,7 @@ import TemperedFundamentalGroups.SemistableReduction.StrongAProof
 import TemperedFundamentalGroups.SemistableReduction.StrongComponent
 import TemperedFundamentalGroups.SemistableReduction.StrongComponentA
 import TemperedFundamentalGroups.SemistableReduction.StrongComponentAS
+import TemperedFundamentalGroups.SemistableReduction.StrongComponentASOI
 import TemperedFundamentalGroups.SemistableReduction.TameAbhyankar
 import TemperedFundamentalGroups.SemistableReduction.TameChart
 import TemperedFundamentalGroups.SemistableReduction.TameGalois
@@ -967,11 +963,13 @@ import TemperedFundamentalGroups.SemistableReduction.VertexMatch
 import TemperedFundamentalGroups.SemistableReduction.W10Action
 import TemperedFundamentalGroups.SemistableReduction.W10Apply
 import TemperedFundamentalGroups.SemistableReduction.W10Assembly
+import TemperedFundamentalGroups.SemistableReduction.W10AssemblyOI
 import TemperedFundamentalGroups.SemistableReduction.W10Code
 import TemperedFundamentalGroups.SemistableReduction.W10Compare
 import TemperedFundamentalGroups.SemistableReduction.W10Component
 import TemperedFundamentalGroups.SemistableReduction.W10ComponentClause
 import TemperedFundamentalGroups.SemistableReduction.W10ComponentData
+import TemperedFundamentalGroups.SemistableReduction.W10ComponentOI
 import TemperedFundamentalGroups.SemistableReduction.W10ComponentTree
 import TemperedFundamentalGroups.SemistableReduction.W10Coords
 import TemperedFundamentalGroups.SemistableReduction.W10DefinedOver
@@ -988,6 +986,7 @@ import TemperedFundamentalGroups.SemistableReduction.W10Main
 import TemperedFundamentalGroups.SemistableReduction.W10MainC
 import TemperedFundamentalGroups.SemistableReduction.W10MainComponent
 import TemperedFundamentalGroups.SemistableReduction.W10MainE
+import TemperedFundamentalGroups.SemistableReduction.W10OpenImmersion
 import TemperedFundamentalGroups.SemistableReduction.W10Points
 import TemperedFundamentalGroups.SemistableReduction.W10Root
 import TemperedFundamentalGroups.SemistableReduction.W10RouteCenter
@@ -1104,3 +1103,9 @@ import TemperedFundamentalGroups.Topology.Hopfian
 import TemperedFundamentalGroups.Topology.TreeLength
 import TemperedFundamentalGroups.Topology.UniversalCovering
 import TemperedFundamentalGroups.Topology.UniversalLength
+/-
+Copyright (c) 2026 LANA Project. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LANA Project
+-/
+

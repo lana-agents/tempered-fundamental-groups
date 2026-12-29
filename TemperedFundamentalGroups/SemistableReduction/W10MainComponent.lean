@@ -19,7 +19,9 @@ Blueprint §10.3.8. `strongComponentAS_of_W7_of_tree`: the strengthened copy of
 `strongA_of_W7_of_tree` (W10Main) on the given `G`-invariant x-line, from W7, the descent of the
 tree charts (G4), `W10.TreeComponentsUnfolded` (split nodes, no loops, unfolded component models)
 and `Statement.ZariskiConnected` (connected special fibres of the summands);
-`Statement.strongComponentAS_of`: from `ZariskiConnected` alone. The dimension clause
+`Statement.strongComponentAS_of`: from `ZariskiConnected` alone. The proof goes through the
+strengthened `strongComponentASOI_of_W7_of_tree` / `Statement.strongComponentASOI_of`
+(`Statement.StrongComponentASOI`: `j` and `j₁` are open immersions). The dimension clause
 is unconditional (`ModelCode.topologicalKrullDim_le_one_of_iso`).
 -/
 
@@ -37,10 +39,10 @@ attribute [local instance] polyAlgebra
 
 set_option maxHeartbeats 800000 in
 -- a single long proof: the W10 assembly with the component inputs (instance-heavy applications)
-theorem strongComponentAS_of_W7_of_tree (h7 : W7.Statement.{u, u})
+theorem strongComponentASOI_of_W7_of_tree (h7 : W7.Statement.{u, u})
     (htree : W10.TreeChartsSemistable.{u}) (hU : W10.TreeComponentsUnfolded.{u})
     (hZ : TemperedFundamentalGroups.SemistableReduction.Statement.ZariskiConnected.{u}) :
-    TemperedFundamentalGroups.SemistableReduction.Statement.StrongComponentAS.{u} := by
+    TemperedFundamentalGroups.SemistableReduction.Statement.StrongComponentASOI.{u} := by
   intro K _ _ O _ _ _ p hp hpO R _ _ _ _ hR x hfin B _ _ _ _ _ _ G _ _ _ _ _ _ hequiv hxG I _ c₀
     j₀ hj₀
   -- the x-line (given)
@@ -257,14 +259,27 @@ theorem strongComponentAS_of_W7_of_tree (h7 : W7.Statement.{u, u})
       (compMap K E B (AlgebraicClosure K) 𝔪') (W10Gal.hχ_compMap B E 𝔪') (hcmpE.2 𝔪').2
       (hTχ 𝔪') ϖ' hϖ' n g hg hpts hss𝔪
   -- the conclusion
-  obtain ⟨O', hO'', hdvr, ϖ'', hϖ'', c', cc, e, j, act, dom, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉,
-      h₁₀⟩ :=
-    strongComponentA_body_of_tree O hZ (W10Line.lineAct (K := K) hequiv hxG)
+  obtain ⟨O', hO'', hdvr, ϖ'', hϖ'', c', cc, e, j, act, dom, h₁, h₂, h₃, hjOI, h₄, h₅, h₆, h₇, h₈,
+      h₉, h₁₀⟩ :=
+    strongComponentA_body_of_tree_oi O hZ (W10Line.lineAct (K := K) hequiv hxG)
       (W10Line.lineAct_restrictScalars (K := K) hequiv hxG) hO' ϖ' hϖ' hσO' hiso θ' hθ0 hθint'
       hθgen' aE cE hcE0 hconvE hredE hstabE hcharts I c₀ j₀ hfK ιK hιK hιOK hV'
       (algebraMap R B x) hunf
-  exact ⟨E, inferInstance, inferInstance, hEfin, hEgal, O', hO'', hdvr, ϖ'', hϖ'', c', cc, e, j,
-    act, dom, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀⟩
+  refine ⟨E, inferInstance, inferInstance, hEfin, hEgal, O', hO'', hdvr, ϖ'', hϖ'', c', cc, e, j,
+    act, dom, h₁, h₂, h₃, hjOI, h₄, h₅, h₆, h₇, h₈, h₉, fun ε hε h0 hprim ↦ ?_⟩
+  obtain ⟨c₁', c₁, e₁, ι₁, j₁, a1, a2, a3, a4, a5, a6, a7, a8, rest⟩ := h₁₀ ε hε h0 hprim
+  haveI := hjOI
+  haveI := a5
+  exact ⟨c₁', c₁, e₁, ι₁, j₁, a1, a2, a3, a4, a5, a6, a7,
+    TemperedFundamentalGroups.SemistableReduction.isOpenImmersion_of_comp_quotient hε a8, a8, rest⟩
+
+/-- `strongComponentAS_of_W7_of_tree`: the projection of `strongComponentASOI_of_W7_of_tree`. -/
+theorem strongComponentAS_of_W7_of_tree (h7 : W7.Statement.{u, u})
+    (htree : W10.TreeChartsSemistable.{u}) (hU : W10.TreeComponentsUnfolded.{u})
+    (hZ : TemperedFundamentalGroups.SemistableReduction.Statement.ZariskiConnected.{u}) :
+    TemperedFundamentalGroups.SemistableReduction.Statement.StrongComponentAS.{u} :=
+  TemperedFundamentalGroups.SemistableReduction.Statement.strongComponentAS_of_strongComponentASOI
+    (strongComponentASOI_of_W7_of_tree h7 htree hU hZ)
 
 end W10Assembly
 
@@ -276,6 +291,14 @@ namespace TemperedFundamentalGroups.SemistableReduction.Statement
 (`W10.treeComponentsUnfolded`) are proved. -/
 theorem strongComponentAS_of (hZ : ZariskiConnected.{u}) : StrongComponentAS.{u} :=
   _root_.SemistableReduction.W10Assembly.strongComponentAS_of_W7_of_tree
+    _root_.SemistableReduction.W7.statement
+    _root_.SemistableReduction.W10Route.treeChartsSemistable
+    _root_.SemistableReduction.W10.treeComponentsUnfolded hZ
+
+/-- **`StrongComponentASOI` from Zariski connectedness**: W10 with open-immersion model maps `j`
+and `j₁` (the root chart of every component model, `exists_component_model_root`). -/
+theorem strongComponentASOI_of (hZ : ZariskiConnected.{u}) : StrongComponentASOI.{u} :=
+  _root_.SemistableReduction.W10Assembly.strongComponentASOI_of_W7_of_tree
     _root_.SemistableReduction.W7.statement
     _root_.SemistableReduction.W10Route.treeChartsSemistable
     _root_.SemistableReduction.W10.treeComponentsUnfolded hZ
