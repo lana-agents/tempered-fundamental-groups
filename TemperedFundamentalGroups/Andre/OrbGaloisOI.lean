@@ -73,6 +73,70 @@ theorem galClassOI_le (Ω : Type u) [Field Ω] [Algebra R Ω] (A₁ : Type u) [G
   obtain ⟨Lv₁, i1, i2, i3, i4, i5, hdim, z₀, D, hX, h1, h2, h3, h4, h5, h6, h7, -, h8⟩ := hX
   exact ⟨Lv₁, i1, i2, i3, i4, i5, hdim, z₀, D, hX, h1, h2, h3, h4, h5, h6, h7, h8⟩
 
+open IndData in
+/-- The model map of an induced level is an open immersion as soon as that of `X'` is. -/
+theorem _root_.TemperedFundamentalGroups.IndData.isOpenImmersion_j {A₁ : Type u} [Group A₁]
+    [Subsingleton A₁] [MulSemiringAction A₁ R] {X' : TempObj O R A₁} (D : IndData (μ₁ A A₁) X')
+    [IsOpenImmersion X'.Lv.j] : IsOpenImmersion D.j := by
+  have hiso : ∀ x : D.S, IsIso (Spec.map (CommRingCat.ofHom (D.twTo x))) := fun x =>
+    ⟨Spec.map (CommRingCat.ofHom (D.twFrom x)), D.specMap_twTo_twFrom x,
+      D.specMap_twFrom_twTo x⟩
+  have h : D.jAlg = inv (sigmaSpec D.rings) ≫
+      (Limits.Sigma.map fun x : D.S => Spec.map (CommRingCat.ofHom (D.twTo x)) ≫ X'.Lv.j) ≫
+        (SemistableReduction.ModelCode.sigmaIso fun _ : D.S => X'.Lv.c).hom := by
+    refine congrArg (inv (sigmaSpec D.rings) ≫ ·) (Limits.Sigma.hom_ext _ _ fun x => ?_)
+    rw [Limits.Sigma.ι_desc, Limits.Sigma.ι_map_assoc]
+    rfl
+  haveI := SemistableReduction.isOpenImmersion_sigmaMap fun x : D.S =>
+    Spec.map (CommRingCat.ofHom (D.twTo x)) ≫ X'.Lv.j
+  haveI : IsIso (Spec.map (CommRingCat.ofHom (D.E.symm : D.Alg →+* D.level.B))) :=
+    ⟨Spec.map (CommRingCat.ofHom (D.E : D.level.B →+* D.Alg)), by
+      rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
+      exact Spec.map_id _ ▸ congrArg _ (CommRingCat.hom_ext (RingHom.ext fun x => by simp)),
+      by
+      rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
+      exact Spec.map_id _ ▸ congrArg _ (CommRingCat.hom_ext (RingHom.ext fun x => by simp))⟩
+  rw [IndData.j, h]
+  infer_instance
+
+/-- The map of generic fibres of an isomorphism of `TempObj` is an isomorphism. -/
+lemma isIso_specMap_hom_f {X Y : TempObj O R A} (e : X ≅ Y) :
+    IsIso (Spec.map (CommRingCat.ofHom (e.hom.φ.f : Y.Lv.L.B →+* X.Lv.L.B))) :=
+  ⟨Spec.map (CommRingCat.ofHom (e.inv.φ.f : X.Lv.L.B →+* Y.Lv.L.B)), by
+    rw [← TempObj.spec_map_comp_f (φ := e.hom.φ) (ψ := e.inv.φ)]
+    have : e.hom.φ ≫ e.inv.φ = 𝟙 _ := congrArg TempObj.Hom.φ e.hom_inv_id
+    rw [this, TempObj.spec_map_id_f],
+    by
+    rw [← TempObj.spec_map_comp_f (φ := e.inv.φ) (ψ := e.hom.φ)]
+    have : e.inv.φ ≫ e.hom.φ = 𝟙 _ := congrArg TempObj.Hom.φ e.inv_hom_id
+    rw [this, TempObj.spec_map_id_f]⟩
+
+/-- The model map is transported along an isomorphism of `TempObj`. -/
+lemma isOpenImmersion_j_of_iso {X Y : TempObj O R A} (e : X ≅ Y) (hY : IsOpenImmersion Y.Lv.j) :
+    IsOpenImmersion X.Lv.j := by
+  haveI := isIso_specMap_hom_f e
+  haveI : IsIso e.hom.ψ :=
+    ⟨e.inv.ψ, congrArg TempObj.Hom.ψ e.hom_inv_id, congrArg TempObj.Hom.ψ e.inv_hom_id⟩
+  have h : X.Lv.j =
+      (Spec.map (CommRingCat.ofHom (e.hom.φ.f : Y.Lv.L.B →+* X.Lv.L.B)) ≫ Y.Lv.j) ≫
+        inv e.hom.ψ := by
+    rw [← e.hom.j_ψ]
+    simp
+  rw [h]
+  infer_instance
+
+variable (O R A) in
+/-- **The model map of every object of `galClassOI` is an open immersion**: the model map of the
+induced level is a coproduct of copies of `Lv₁.j`, and an isomorphism of `TempObj` transports
+it. -/
+theorem isOpenImmersion_j_of_galClassOI (Ω : Type u) [Field Ω] [Algebra R Ω] (A₁ : Type u)
+    [Group A₁] [Subsingleton A₁] [MulSemiringAction A₁ R] {X : TempObj O R A}
+    (hX : galClassOI O R A Ω A₁ X) : IsOpenImmersion X.Lv.j := by
+  obtain ⟨Lv₁, i1, i2, i3, i4, i5, hdim, z₀, D, hF, -, -, -, -, -, -, -, hOI, ⟨e⟩⟩ := hX
+  haveI : IsOpenImmersion (GaloisObject.universalObj Lv₁ hdim z₀).Lv.j := hOI
+  have : IsOpenImmersion D.j := D.isOpenImmersion_j
+  exact isOpenImmersion_j_of_iso e this
+
 variable {Ω : Type u} [Field Ω] [Algebra K Ω] [Algebra R Ω] [IsScalarTower K R Ω]
   (V : ValuationSubring Ω) (hV : V.comap (algebraMap K Ω) = O)
   (A₁ : Type u) [Group A₁] [Subsingleton A₁] [MulSemiringAction A₁ R]

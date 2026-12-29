@@ -24,6 +24,9 @@ for that restricted class.
   `dom_midOI`).
 * `galoisLimitData_galOI`: (gal), (dom) and (rig) for `galOI = galClassOI O R A Ω Unit₁`,
   unconditionally. This is the analogue of `galoisLimitData_galO`.
+* `isOpenImmersion_j_of_galClassOI`: for every `X` in `galClassOI`, `IsOpenImmersion X.Lv.j`
+  (`IndData.isOpenImmersion_j`: the induced model map is a coproduct of copies of `Lv₁.j`;
+  `isOpenImmersion_j_of_iso` transports it along an isomorphism). Blueprint row G6.13.
 
 No existing declaration changed its statement. `strongComponentA_body_of_tree` and
 `strongComponentAS_of_W7_of_tree` are now projections of their new `_oi` versions.
